@@ -1,0 +1,185 @@
+# =====================================================================================
+# ✨ PlayerWorldsPro - 您的专属世界管家 ✨
+# 感谢您使用 PlayerWorldsPro！在这里，您可以对插件进行全面的自定义配置。
+# 如有疑问，请参考插件文档或联系作者。
+# =====================================================================================
+
+# -------------------------------------------------------------------------------------
+# 基本设置 (Basic Settings)
+# -------------------------------------------------------------------------------------
+Basic:
+  # 世界名称前缀。所有玩家世界都将以此开头。
+  # 例如，设置为 'myworld_'，玩家 'Steve' 的世界将被命名为 'myworld_Steve'。
+  # 强烈建议保留下划线 '_' 以便区分。
+  World-Prefix: 'pwp_'
+
+  # 是否在服务器启动时自动加载所有玩家世界。
+  # - true: 服务器启动时会加载所有世界，会增加启动时间，但玩家首次进入世界时会非常快。
+  # - false: 玩家世界只在有玩家尝试进入时才加载，启动速度快，但首次进入可能需要等待。
+  Load-On-Startup: true
+
+  # 玩家重生逻辑。
+  # - true: 如果玩家在自己的世界（包括地狱/末地）死亡，将会在该世界的出生点重生。
+  # - false: 玩家将在服务器的主世界重生点重生。
+  Respawn: true
+
+  # 是否启用玩家世界的地狱和末地传送门。
+  # 设为 true 后，在玩家世界建造的地狱门和激活的末地传送门将通往该世界专属的地狱和末地。
+  Portals: true
+
+  # 服务器大厅传送点。
+  # 当玩家被踢出、世界过期或使用指令返回大厅时，将被传送到这里。
+  # 使用 /pwp setlobby 指令进行设置，请勿手动修改此项。
+  Lobby:
+  # Spawn: 'world;-13.5;64.0;248.5;90.0;0.0'
+
+  # 性能优化设置
+  Optimization:
+    # 当玩家世界无人时，是否自动卸载世界以释放内存。
+    Unload-Worlds: true
+    # 世界无人后，等待多长时间（秒）再执行卸载。
+    Unload-Delay: 300 # 默认5分钟
+
+    # 是否让已加载的世界的出生点区块持续占用内存。
+    # - true: 玩家进出该世界速度更快，但会占用更多内存。
+    # - false: 节省内存，但玩家进出世界可能稍慢。
+    Keep-Spawn-In-Memory: false
+
+# -------------------------------------------------------------------------------------
+# 经济设置 (Economy Settings - 需要 Vault)
+# -------------------------------------------------------------------------------------
+Expiration:
+  # 是否启用世界到期系统。设为 true 需要 Vault 插件和任意一款经济插件。
+  Enabled: true
+  # 到期时间的显示格式。基于 Java 的 SimpleDateFormat 格式。
+  Format: 'yyyy-MM-dd HH:mm:ss'
+
+# 首次创建世界时的免费领取选项
+Claim:
+  # 是否允许玩家免费领取他们的第一个世界（有固定期限）。
+  Enabled: true
+  # 免费领取的时长（天）。
+  Length: 7
+
+# -------------------------------------------------------------------------------------
+# 权限细分控制 (Permissions Granularity)
+# -------------------------------------------------------------------------------------
+Permissions:
+  # 以下所有选项设为 true 后，玩家需要拥有对应的权限节点才能使用该功能。
+  # 设为 false 则所有玩家都能使用（不推荐）。
+  Create-World: true
+  Change-Time: true
+  Change-Weather: true
+  Set-Spawn-Location: true
+  Block-Breaking: true
+  Block-Placing: true
+  PvP: true
+  World-Border: true
+  Item-Pickup: true
+  Drop-Item: true
+  Player-Damage: true
+  Hunger: true
+  Bucket: true
+  Change-GameMode: true
+  Change-Default-GameMode: true
+  Teleport: true
+  Fly: true
+  Access: true
+  Kick: true
+  Ban: true
+  Change-Difficulty: true
+
+  # 创建不同类型世界的权限控制
+  Create-World-Type:
+    Normal: true
+    Flat: true
+    Empty: true
+    Pre-built-Maps: true
+    Custom-Generators: true
+
+# -------------------------------------------------------------------------------------
+# GUI 行为设置 (GUI Behavior)
+# -------------------------------------------------------------------------------------
+GUI:
+  Basic:
+    # 如果玩家没有某个功能的权限，是否在GUI中直接隐藏该功能的图标。
+    # - true: 看不见就无法点击，界面更清爽。
+    # - false: 玩家仍能看到图标，但点击时会提示无权限。
+    Hide-Without-Permission: true
+
+  # '购买世界' / '续期世界' GUI 的价格和时长设置
+  Buy-Player-World:
+    Items:
+      First:
+        Length: 30  # 30天
+        Price: 1000
+      Second:
+        Length: 90  # 90天
+        Price: 2800
+      Third:
+        Length: 365 # 365天
+        Price: 10000
+  Extend-Player-World:
+    Items:
+      First:
+        Length: 7
+        Price: 200
+      Second:
+        Length: 30
+        Price: 800
+      Third:
+        Length: 90
+        Price: 2200
+
+# -------------------------------------------------------------------------------------
+# 预设地图与自定义生成器 (Templates & Generators)
+# -------------------------------------------------------------------------------------
+# 预设地图：将完整的地图文件夹放入 /plugins/PlayerWorldsPro/Pre-built Maps/ 文件夹内，
+# 然后在这里添加地图的“文件夹名称”和展示信息。
+# 注意：这里的名称必须与文件夹名称完全一致！
+Pre-built-Maps:
+  SkyBlock:
+    # 这个键名 'SkyBlock' 必须是 /Pre-built Maps/ 文件夹下的地图文件夹名。
+    # 这里可以添加一些描述性的值，但目前插件逻辑主要依赖键名。
+    DisplayName: '§b经典空岛'
+  AcidIsland:
+    DisplayName: '§a酸岛求生'
+  OneBlock:
+    DisplayName: '§e幸运空方块'
+
+# 自定义地形生成器：如果你安装了其他地形生成器插件（如 Terra, Iris 等），
+# 在这里填写它们的名称（即在 /pwp create 指令或 multiverse 的 /mv create -g 后面跟的生成器名称）。
+# 例如: - 'Terra:overworld'
+Custom-Generators:
+  - 'Iris:overworld'
+  - 'AnotherGenerator:example_preset'
+
+# -------------------------------------------------------------------------------------
+# 玩家进出世界消息 (Join/Leave Messages)
+# -------------------------------------------------------------------------------------
+JoinAndLeaveMSG:
+  Enabled: true
+  # 拥有 playerworldspro.bypass.JoinAndLeaveMSG 权限的玩家将不会触发广播。
+  Bypass: true
+
+# -------------------------------------------------------------------------------------
+# 外部指令集成 (External Commands Integration)
+# -------------------------------------------------------------------------------------
+# 你可以在创建、删除或生成维度时执行自定义指令。
+# 可用变量: %owner%, %world% (世界名, 如 pwp_Steve)
+Commands:
+  Create:
+    Nether:
+      Enabled: false
+      List:
+        - 'lp user %owner% permission set multiverse.access.%world%_nether'
+    End:
+      Enabled: false
+      List:
+        - 'lp user %owner% permission set multiverse.access.%world%_the_end'
+  Delete:
+    Enabled: false
+    List:
+      - 'lp user %owner% permission unset multiverse.access.%world%'
+      - 'lp user %owner% permission unset multiverse.access.%world%_nether'
+      - 'lp user %owner% permission unset multiverse.access.%world%_the_end'

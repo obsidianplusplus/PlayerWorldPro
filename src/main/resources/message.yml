@@ -1,0 +1,407 @@
+# =====================================================================================
+# ✨ PlayerWorldsPro - 语言文件 (最终完整版) ✨
+#
+# 欢迎来到 PlayerWorldsPro 的语言配置中心！在这里，您可以自定义插件的每一个角落。
+#
+# 格式指南:
+#   - 颜色代码: 使用 '&' 符号，例如: '&a你好' 将会显示为绿色。
+#   - 变    量: %player%, %size% 等是动态内容的占位符，请保留它们。
+#   - 排    版: 空行 ('') 用于在 Lore 中创造视觉间距，使信息更易读。
+#
+# 设计风格: 本配置仿照 Hypixel 服务器的 UI 风格，旨在提供清晰、美观的视觉体验。
+# =====================================================================================
+
+# 插件在聊天中显示的全局前缀
+Prefix: '&b&lPWP &8» &7'
+
+# =====================================================================================
+# §A. 通用与指令反馈 (General & Command Feedback)
+# =====================================================================================
+Messages:
+  # --- 错误与警告 ---
+  Send-From-Game: '&c此指令只能在游戏内执行。'
+  Insufficient-Permission: '&c抱歉，您没有执行此操作的权限。'
+  Invalid-Number: '&c输入无效: &e"%number%"&c 不是一个有效的数字。'
+  Positive-Number: '&c请输入一个大于零的数字 (您输入了: &e%number%&c)。'
+  Not-Online: '&c找不到玩家: &e%player%&c, 或该玩家不在线。'
+  Doesnt-Have: '&c玩家 &e%player% &c尚未拥有自己的世界。'
+  Dont-Have: '&c您还没有创建自己的世界！使用 &e/pwp menu &c开始吧。'
+  Already-Have: '&c您已经拥有一个世界了，无法重复创建。'
+  In-Player-World: '&c此操作需要您在任意一个玩家世界中才能执行。'
+  Same-World: '&c您必须在 &a您自己的世界 &c中才能执行此操作。'
+  Unloaded-World: '&c目标世界当前未加载。请等待世界主人上线或进入一次以加载它。'
+  Lobby-Is-Not-Configured: '&c服务器管理员尚未设置大厅传送点，操作无法完成。'
+  World-Delete-Error: '&c[错误] 删除世界文件时发生严重错误，请联系服务器管理员！'
+
+  # --- 成功与信息 ---
+  Configuration-Reloaded: '&aPlayerWorldsPro 配置文件已成功重载！'
+  Teleported: '&a已将您传送至当前世界的出生点。'
+  Teleported-To-Lobby: '&a已将您传送回服务器大厅。'
+  Lobby-Setup: '&a✔ &l成功!&r &a大厅传送点已设置为您当前的位置。'
+  Spawn-Setup: '&a✔ &l成功!&r &a您的世界出生点已更新为您当前的位置。'
+  World-Created: '&a&l恭喜!&r &a您的专属世界已创建成功！快去探索吧！'
+  World-Deleted: '&c您的世界已被永久删除。'
+
+  # --- 经济 (Economy) ---
+  Not-Enough-Money: '&c您的余额不足，无法完成购买。'
+  Money-Charged: '&a交易成功！已从您的账户中扣除 &6%price% &a金币。'
+  Expiration-Disabled: '&e提示: &7当前服务器未启用世界到期功能。'
+  Expiration-Extended: '&a续期成功！您的世界有效期已延长 &e%length% &a天。'
+  Successfully-Set-Expiration: '&a已将玩家 &e%player% &a的世界有效期设置为 &e%length% &a天后。'
+
+  # --- 指令用法 (Usage) ---
+  Unknown-Argument: '&c未知指令。请输入 &e/pwp &c查看帮助。'
+  Usage:
+    Join: '&c用法: &e/pwp join <玩家名>'
+    Create: '&c用法 (管理员): &e/pwp create <玩家> <类型> <天数> [生成器]'
+    Delete: '&c用法 (管理员): &e/pwp delete <玩家名>'
+    SetWorldBorder: '&c用法 (管理员): &e/pwp setborder <玩家名> <大小>'
+    Expiration: '&c用法 (管理员): &e/pwp expiration <set|extend> <玩家名> <天数>'
+
+  # --- 权限、规则与管理 (Permissions, Rules & Management) ---
+  World-Border:
+    Set: '&a世界边界已设置为 &e%size% x %size%&a。'
+    Reset: '&a世界边界已恢复为默认大小。'
+    Center: '&a世界边界中心已设置为您的当前位置。'
+  Access:
+    Only-For-Members: '&c这是一个私有世界，您需要成为成员才能进入。'
+    Add-Member: '&a已添加 &e%player% &a为您的世界成员。'
+    Remove-Member: '&a已移除 &e%player% &a的成员身份。'
+    Insufficient-Permission: '&c您没有管理世界成员的权限。'
+  Ban:
+    Insufficient-Permission: '&c您没有封禁/解封玩家的权限。'
+    Player: '&a已将 &e%player% &a加入您世界的黑名单。'
+    Unban-Player: '&a已将 &e%player% &a从您世界的黑名单中移除。'
+    Already-Banned: '&c玩家 &e%player% &c已在您的黑名单中。'
+    Teleport: '&c您已被该世界的主人封禁，无法进入。'
+  Kick:
+    Insufficient-Permission: '&c您没有踢出玩家的权限。'
+    Player: '&a已将 &e%player% &a踢出您的世界。'
+    Kicked: '&c您已被世界主人从当前世界中移出。'
+  Broadcast:
+    Kick: '&b%executor% &7已将 &b%player% &7踢出世界。'
+    Ban: '&b%executor% &7已将 &b%player% &7加入世界黑名单。'
+    Unban: '&b%executor% &7已将 &b%player% &7从世界黑名单中移除。'
+
+  # --- 游戏内容修改反馈 ---
+  Change-GameMode:
+    Insufficient-Permission: '&c您没有更改游戏模式的权限。'
+    Survival: '&a您的游戏模式已更新为 &e生存模式&a。'
+    Creative: '&a您的游戏模式已更新为 &e创造模式&a。'
+    Adventure: '&a您的游戏模式已更新为 &e冒险模式&a。'
+    Spectator: '&a您的游戏模式已更新为 &e旁观模式&a。'
+  Change-Default-GameMode:
+    Insufficient-Permission: '&c您没有更改世界默认游戏模式的权限。'
+    Survival: '&a世界默认游戏模式已设为 &e生存&a。'
+    Creative: '&a世界默认游戏模式已设为 &e创造&a。'
+    Adventure: '&a世界默认游戏模式已设为 &e冒险&a。'
+    Spectator: '&a世界默认游戏模式已设为 &e旁观&a。'
+  Change-Difficulty:
+    Insufficient-Permission: '&c您没有更改世界难度的权限。'
+    Peaceful: '&a世界难度已设为 &e和平&a。'
+    Easy: '&a世界难度已设为 &e简单&a。'
+    Normal: '&a世界难度已设为 &e普通&a。'
+    Hard: '&a世界难度已设为 &e困难&a。'
+  Change-Time:
+    Day: '&a时间已设为 &e白天 (1000)&a。'
+    Sunset: '&a时间已设为 &e黄昏 (12000)&a。'
+    Night: '&a时间已设为 &e夜晚 (13000)&a。'
+    Sunrise: '&a时间已设为 &e黎明 (23000)&a。'
+    Daylight-Cycle:
+      Lock: '&a日夜更替已 &c锁定&a。'
+      Unlock: '&a日夜更替已 &a解锁&a。'
+  Change-Weather:
+    Insufficient-Permission: '&c您没有更改天气的权限。'
+    Clear: '&a天气已设为 &e晴朗&a。'
+    Rain: '&a天气已设为 &e下雨&a。'
+    Thunder: '&a天气已设为 &e雷暴&a。'
+    Weather-Cycle:
+      Lock: '&a天气循环已 &c锁定&a。'
+      Unlock: '&a天气循环已 &a解锁&a。'
+  Fly:
+    Insufficient-Permission: '&c您没有修改飞行权限的权限。'
+
+# =====================================================================================
+# §B. 进出世界消息 (Join/Leave Messages)
+# =====================================================================================
+JoinAndLeaveMSG:
+  Join: '&e%player% &a进入了世界。'
+  Leave: '&e%player% &c离开了世界。'
+
+# =====================================================================================
+# §C. GUI 界面文本 (Graphical User Interface)
+# =====================================================================================
+GUI:
+  # --- §C.1 主菜单 (Main Menu) ---
+  Main:
+    Title: '&b&l玩家世界 » &r主菜单'
+    Items:
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+      Statistics:
+        Displayname: '&b&l服务器统计'
+        Lore:
+          - '&7查看当前服务器的玩家世界信息。'
+          - ''
+          - '&7世界总数: &e%total_player_worlds%'
+          - '&7世界在线总人数: &e%total_players%'
+          - ''
+          - '&8(每10秒刷新一次)'
+      My-World:
+        Displayname: '&a&l我的世界'
+        Lore:
+          - '&7管理您自己的专属世界。'
+          - ''
+          - '&7在线人数: &e%players%'
+          - '&7到期时间: &e%expiration%'
+          - ''
+          - '&e► 左键点击 &a传送回家'
+          - '&e► 右键点击 &b打开设置'
+      My-World-Dont-Have:
+        Displayname: '&c&l您还没有世界'
+        Lore:
+          - '&7点击下方的 &b✨ 创建世界 &7图标，'
+          - '&7开启您的专属冒险之旅！'
+      Player-World:
+        Displayname: '&f%player% 的世界'
+        Lore:
+          - '&7所有者: &b%player%'
+          - ''
+          - '&7在线人数: &e%players%'
+          - '&7访问权限: %access%'
+          - '&7到期时间: &e%expiration%'
+          - ''
+          - '&e► 点击传送'
+      Player-World-Own:
+        Displayname: '&a%player% 的世界 &7(您的世界)'
+        Lore:
+          - '&7所有者: &b%player%'
+          - ''
+          - '&7在线人数: &e%players%'
+          - '&7访问权限: %access%'
+          - '&7到期时间: &e%expiration%'
+          - ''
+          - '&e► 左键点击 &a返回世界'
+          - '&e► 右键点击 &b打开设置'
+      Create-World:
+        Displayname: '&b✨ 创建世界'
+        Lore:
+          - '&7点击这里，选择一个模板'
+          - '&7来创建您的第一个专属世界！'
+
+  # --- §C.2 世界创建 (World Creation) ---
+  Create-World:
+    Title: '&b&l世界创建 » &r选择类型'
+    Items:
+      Normal:
+        Displayname: '&a&l普通世界 (Normal)'
+        Lore:
+          - '&7经典的Minecraft生存体验，拥有'
+          - '&7山脉、洞穴、海洋和各种生物群系。'
+          - ''
+          - '&e► 点击创建'
+      Flat:
+        Displayname: '&a&l超平坦 (Flat)'
+        Lore:
+          - '&7一片无限平坦的草地，非常适合'
+          - '&7进行大型建筑或红石工程。'
+          - ''
+          - '&e► 点击创建'
+      Empty:
+        Displayname: '&7&l虚空 (Empty)'
+        Lore:
+          - '&7一个孤独的方块平台悬浮在虚空之中。'
+          - '&7适合空岛生存或极限挑战。'
+          - ''
+          - '&e► 点击创建'
+      Pre-built-Maps:
+        Displayname: '&e&l预设地图 (Templates)'
+        Lore:
+          - '&7从服务器管理员预设的地图模板'
+          - '&7开始您的游戏，例如空岛、解密等。'
+          - ''
+          - '&e► 点击选择模板'
+      Custom-Generators:
+        Displayname: '&d&l自定义地形 (Custom)'
+        Lore:
+          - '&7使用特殊的地形生成器插件来创造'
+          - '&7一个独一无二、前所未见的世界。'
+          - ''
+          - '&e► 点击选择生成器'
+
+  # --- §C.3 世界设置 (World Settings) ---
+  Settings:
+    Title: '&b&l世界设置 » &r%player%'
+    Items:
+      Change-Time: { Displayname: '&e时间控制', Lore: ['&7调整您世界中的时间。', '', '&e► 点击打开时间菜单'] }
+      Change-Weather: { Displayname: '&b天气控制', Lore: ['&7控制您世界中的天气。', '', '&e► 点击打开天气菜单'] }
+      Spawn-Location: { Displayname: '&a设置世界出生点', Lore: ['&7将您世界的出生点设置为', '&7您当前所站的位置。', '', '&e► 点击设置'] }
+      Block-Breaking: { Displayname: '&a方块破坏', Lore: ['&7决定&c非成员&7是否可以', '&7破坏您世界中的方块。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Block-Placing: { Displayname: '&a方块放置', Lore: ['&7决定&c非成员&7是否可以', '&7在您世界中放置方块。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Change-Difficulty: { Displayname: '&c难度设置', Lore: ['&7调整您世界的游戏难度。', '', '&e► 点击打开难度菜单'] }
+      World-Border: { Displayname: '&8世界边界', Lore: ['&7管理您世界的大小和中心。', '', '&e► 点击打开边界菜单'] }
+      GameMode: { Displayname: '&b游戏模式', Lore: ['&7更改玩家的游戏模式。', '', '&e► 左键 &7- &a为玩家设置', '&e► 右键 &7- &b设置世界默认模式'] }
+      Teleport: { Displayname: '&d传送玩家', Lore: ['&7将其他玩家传送到您所在的位置，', '&7或将您传送到其他玩家的位置。', '', '&e► 点击打开传送菜单'] }
+      Fly: { Displayname: '&f飞行权限', Lore: ['&7允许或禁止在您的世界中飞行。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      PvP: { Displayname: '&c玩家对战 (PVP)', Lore: ['&7允许或禁止玩家在您的世界中', '&7互相造成伤害。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Player-Damage: { Displayname: '&c玩家伤害', Lore: ['&7决定玩家是否会受到来自环境', '&7(如摔落、溺水、怪物)的伤害。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Item-Pickup: { Displayname: '&a物品拾取', Lore: ['&7决定&c非成员&7是否可以', '&7拾取掉落在地上的物品。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Drop-Item: { Displayname: '&c物品丢弃', Lore: ['&7决定&c非成员&7是否可以', '&7在您的世界中丢弃物品。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Access: { Displayname: '&b访问权限', Lore: ['&7设置您的世界是所有人可见的', '&7公开世界，还是仅成员可见的私有世界。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Add-Member: { Displayname: '&a添加成员', Lore: ['&7邀请其他玩家成为您世界的', '&7常驻成员。', '', '&e► 点击打开成员列表'] }
+      Remove-Member: { Displayname: '&c移除成员', Lore: ['&7将玩家从您世界的成员', '&7列表中移除。', '', '&e► 点击打开成员列表'] }
+      Hunger: { Displayname: '&6饥饿消耗', Lore: ['&7决定玩家在您的世界中', '&7是否会消耗饥饿值。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Bucket: { Displayname: '&b桶的使用', Lore: ['&7决定&c非成员&7是否可以使用桶', '&7来放置或取走液体。', '', '&7当前状态: %status%', '', '&e► 点击切换'] }
+      Extend: { Displayname: '&6&l续期世界', Lore: ['&7如果您的世界即将到期，', '&7可以在这里延长它的有效期。', '', '&e► 点击打开续期菜单'] }
+      Delete: { Displayname: '&4&l删除世界', Lore: ['&c&l警告: &c此操作不可逆！', '&7这将永久删除您的世界及其所有数据，', '&7包括建筑、物品和维度。', '', '&c► &l按住Shift + 左键点击以确认删除'] }
+      Kick: { Displayname: '&c踢出玩家', Lore: ['&7将当前在您世界中的某个玩家', '&7临时移出。', '', '&e► 点击选择玩家'] }
+      Ban: { Displayname: '&4封禁玩家 (黑名单)', Lore: ['&7将某个玩家永久禁止进入您的世界，', '&7直到您解除封禁。', '', '&e► 左键 &7- &c封禁玩家', '&e► 右键 &7- &a解除封禁'] }
+
+  # --- §C.4 时间设置 (Time Settings) ---
+  Change-Time:
+    Title: '&b&l世界设置 » &r时间'
+    Items:
+      Day: { Displayname: '&e&l白天', Lore: ['&7将时间设置为正午 (1000ticks)。', '', '&e► 点击设置'] }
+      Sunset: { Displayname: '&6&l黄昏', Lore: ['&7将时间设置为日落时分 (12000ticks)。', '', '&e► 点击设置'] }
+      Night: { Displayname: '&9&l夜晚', Lore: ['&7将时间设置为午夜 (13000ticks)。', '', '&e► 点击设置'] }
+      Sunrise: { Displayname: '&b&l黎明', Lore: ['&7将时间设置为日出时分 (23000ticks)。', '', '&e► 点击设置'] }
+      Daylight-Cycle-Lock: { Displayname: '&c&l锁定日夜更替', Lore: ['&7时间将停止流动，永远保持在', '&7您设定的时刻。', '', '&e► 点击锁定'] }
+      Daylight-Cycle-Unlock: { Displayname: '&a&l解锁日夜更替', Lore: ['&7时间将恢复正常流动。', '', '&e► 点击解锁'] }
+
+  # --- §C.5 天气设置 (Weather Settings) ---
+  Change-Weather:
+    Title: '&b&l世界设置 » &r天气'
+    Items:
+      Clear: { Displayname: '&e&l晴朗', Lore: ['&7驱散所有的雨和雷暴。', '', '&e► 点击设置'] }
+      Rain: { Displayname: '&9&l下雨', Lore: ['&7让您的世界开始下雨。', '', '&e► 点击设置'] }
+      Thunder: { Displayname: '&7&l雷暴', Lore: ['&7让您的世界开始一场雷暴雨。', '', '&e► 点击设置'] }
+      Weather-Cycle-Lock: { Displayname: '&c&l锁定天气循环', Lore: ['&7天气将永远保持在您设定的状态。', '', '&e► 点击锁定'] }
+      Weather-Cycle-Unlock: { Displayname: '&a&l解锁天气循环', Lore: ['&7天气将恢复自然变化。', '', '&e► 点击解锁'] }
+
+  # --- §C.6 难度设置 (Difficulty Settings) ---
+  Change-Difficulty:
+    Title: '&b&l世界设置 » &r难度'
+    Items:
+      Peaceful: { Displayname: '&a&l和平', Lore: ['&7不会生成攻击性生物，', '&7生命值会自动恢复。', '', '&e► 点击设置'] }
+      Easy: { Displayname: '&e&l简单', Lore: ['&7怪物造成的伤害较低，', '&7且饥饿不会直接致死。', '', '&e► 点击设置'] }
+      Normal: { Displayname: '&6&l普通', Lore: ['&7标准的Minecraft生存体验。', '', '&e► 点击设置'] }
+      Hard: { Displayname: '&c&l困难', Lore: ['&7怪物更强大，僵尸可以破坏木门。', '', '&e► 点击设置'] }
+
+  # --- §C.7 世界边界 (World Border) ---
+  World-Border:
+    Title: '&b&l世界设置 » &r世界边界'
+    Items:
+      Change: { Displayname: '&a当前大小: &e%size% x %size%', Lore: ['&7调整您世界的边界大小。', '', '&e► 左键 &7- &c缩小100格', '&e► 右键 &7- &a扩大100格'] }
+      Center: { Displayname: '&b设置中心点', Lore: ['&7将世界边界的中心设置为', '&7您当前所站的位置。', '', '&e► 点击设置'] }
+      Set: { Displayname: '&e设置', Lore: ['&c未开发功能'] }
+      Reset: { Displayname: '&c重置边界', Lore: ['&7将世界边界恢复为默认的', '&7最大尺寸 (约3000万格)。', '', '&e► 点击重置'] }
+
+  # --- §C.8 游戏模式 (Game Mode) ---
+  Change-GameMode:
+    Title: '&b&l游戏模式 » &r为玩家设置'
+    Items:
+      Survival: { Displayname: '&a生存模式', Lore: ['&7设置为经典的生存体验。', '', '&e► 点击选择玩家'] }
+      Creative: { Displayname: '&b创造模式', Lore: ['&7设置为拥有无限资源和飞行的模式。', '', '&e► 点击选择玩家'] }
+      Adventure: { Displayname: '&e冒险模式', Lore: ['&7设置为无法破坏/放置方块的模式。', '', '&e► 点击选择玩家'] }
+      Spectator: { Displayname: '&7旁观模式', Lore: ['&7设置为可以穿墙和观察的模式。', '', '&e► 点击选择玩家'] }
+  Change-GameMode-SelectPlayer:
+    Title: '&b&l游戏模式 » &r选择玩家'
+    Items:
+      Player: { Displayname: '&a%player%', Lore: ['&7点击以设置该玩家的游戏模式。'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+  Change-Default-GameMode:
+    Title: '&b&l游戏模式 » &r设置世界默认'
+    Items:
+      Survival: { Displayname: '&a默认: 生存', Lore: ['&7所有进入世界的玩家', '&7将被设置为生存模式。', '', '&e► 点击设置'] }
+      Creative: { Displayname: '&b默认: 创造', Lore: ['&7所有进入世界的玩家', '&7将被设置为创造模式。', '', '&e► 点击设置'] }
+      Adventure: { Displayname: '&e默认: 冒险', Lore: ['&7所有进入世界的玩家', '&7将被设置为冒险模式。', '', '&e► 点击设置'] }
+      Spectator: { Displayname: '&7默认: 旁观', Lore: ['&7所有进入世界的玩家', '&7将被设置为旁观模式。', '', '&e► 点击设置'] }
+
+  # --- §C.9 传送 (Teleport) ---
+  Teleport:
+    Title: '&b&l传送 » &r选择世界'
+    Items:
+      Player: { Displayname: '&a传送到 &f%player% &a的世界', Lore: ['&e► 点击传送'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+  Teleport-Here:
+    Title: '&b&l传送 » &r选择玩家到此'
+    Items:
+      Player: { Displayname: '&a将 &f%player% &a传送到您这里', Lore: ['&e► 点击传送'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+
+  # --- §C.10 飞行 (Fly) ---
+  Fly:
+    Title: '&b&l世界设置 » &r飞行'
+
+  # --- §C.11 成员管理 (Member Management) ---
+  Add-Member:
+    Title: '&b&l成员管理 » &r添加成员'
+    Items:
+      Player: { Displayname: '&a添加 &f%player% &a为成员', Lore: ['&e► 点击添加'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+  Remove-Member:
+    Title: '&b&l成员管理 » &r移除成员'
+    Items:
+      Player: { Displayname: '&c移除 &f%player% &c的成员身份', Lore: ['&e► 点击移除'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+
+  # --- §C.12 封禁/踢出 (Ban/Kick) ---
+  Kick-Player:
+    Title: '&b&l管理 » &r踢出玩家'
+    Items:
+      Player: { Displayname: '&c将 &f%player% &c踢出世界', Lore: ['&e► 点击踢出'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+  Ban-Player:
+    Title: '&b&l管理 » &r封禁玩家'
+    Items:
+      Player: { Displayname: '&c将 &f%player% &c加入黑名单', Lore: ['&e► 点击封禁'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+  Unban-Player:
+    Title: '&b&l管理 » &r解除封禁'
+    Items:
+      Player: { Displayname: '&a将 &f%player% &a从黑名单移除', Lore: ['&e► 点击解封'] }
+      Previous: '&a« 上一页'
+      Next: '&a下一页 »'
+
+  # --- §C.13 购买与续期 (Purchase & Extend) ---
+  Buy-Player-World:
+    Title: '&b&l购买世界'
+    Items:
+      First: { Displayname: '&a购买 &e%length% &a天', Lore: ['&7价格: &6%price% 金币', '', '&e► 点击购买'] }
+      Second: { Displayname: '&a购买 &e%length% &a天', Lore: ['&7价格: &6%price% 金币', '', '&e► 点击购买'] }
+      Third: { Displayname: '&a购买 &e%length% &a天', Lore: ['&7价格: &6%price% 金币', '', '&e► 点击购买'] }
+  Extend-Player-World:
+    Title: '&b&l续期世界'
+    Items:
+      First: { Displayname: '&a续期 &e%length% &a天', Lore: ['&7价格: &6%price% 金币', '', '&e► 点击续期'] }
+      Second: { Displayname: '&a续期 &e%length% &a天', Lore: ['&7价格: &6%price% 金币', '', '&e► 点击续期'] }
+      Third: { Displayname: '&a续期 &e%length% &a天', Lore: ['&7价格: &6%price% 金币', '', '&e► 点击续期'] }
+
+  # --- §C.14 地图与生成器 (Maps & Generators) ---
+  Pre-built-Maps:
+    Title: '&b&l创建世界 » &r选择预设地图'
+    Items:
+      Map: { Displayname: '&a使用模板 &e%name%', Lore: ['&7基于此模板创建一个新世界。', '', '&e► 点击创建'] }
+  Custom-Generators:
+    Title: '&b&l创建世界 » &r选择生成器'
+    Items:
+      Generator: { Displayname: '&d使用生成器: &f%name%', Lore: ['&7使用这个特殊的地形生成器', '&7来创造您的世界。', '', '&e► 点击创建'] }
+
+# =====================================================================================
+# §D. 动态变量文本 (Dynamic Variables)
+# =====================================================================================
+Variables:
+  # 用于GUI中显示状态的文本和符号
+  Enabled: '&a✔ &a启用'
+  Disabled: '&c❌ &c禁用'
+
+  # 世界访问权限
+  PUBLIC: '&a◆ &a公开'
+  PRIVATE: '&c◆ &c私有'

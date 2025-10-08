@@ -1,0 +1,3 @@
+name: PlayerWorldPro
+version: '${project.version}'
+main: cn.panda.playerworldpro.PlayerWorldsPro
