@@ -19,6 +19,8 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -402,38 +404,173 @@ public class WorldManager {
         plugin.saveConfig();
     }
 
+    // --- NMS 反射工具 ---
+    private void flushNmsIOAndCloseRegionFiles_1_12() {
+        try {
+            // 等待文件IO线程: FileIOThread.a().b();
+            Class<?> fioClass = Class.forName("net.minecraft.server.v1_12_R1.FileIOThread");
+            Object fio = fioClass.getMethod("a").invoke(null); // static a(): getInstance
+            fioClass.getMethod("b").invoke(fio);               // instance b(): waitForFinish
 
-    public void deletePlayerWorld(CommandSender sender,String worldOwner) {
-        if(hasPlayerWorld(worldOwner)) {
-            for (String worldName : getWorldFamilyNames(worldOwner)) {
-                World world = Bukkit.getWorld(worldName);
-                if (world != null) {
-                    for (Player p : world.getPlayers()) {
-                        teleportPlayerToLobbySpawn(p, true);
-                    }
-                    Bukkit.unloadWorld(world, false);
+            // 清理 RegionFileCache: RegionFileCache.a();
+            Class<?> rfc = Class.forName("net.minecraft.server.v1_12_R1.RegionFileCache");
+            rfc.getMethod("a").invoke(null);                   // static a(): clearCache
+        } catch (Throwable t) {
+            plugin.getLogger().warning("[PlayerWorldPro] NMS flush/close failed (1.12), continue anyway: " + t.getMessage());
+        }
+    }
+
+    /**
+     * 删除玩家世界（主世界、下界、末地）的健壮实现。
+     * @param sender 执行此操作的命令发送者
+     * @param worldOwner 世界的所有者名称
+     */
+    public void deletePlayerWorld(CommandSender sender, String worldOwner) {
+        if (!hasPlayerWorld(worldOwner)) {
+            if (sender != null) {
+                sender.sendMessage(configManager.getPluginPrefix() + configManager.getMessage(ConfigManager.ConfigType.MESSAGES).getString("Messages.Doesnt-Have").replace("&", "§").replace("%player%", worldOwner));
+            }
+            return;
+        }
+
+        // --- 步骤 1: 主线程准备和卸载 ---
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            String baseName = getBaseWorldName(worldOwner);
+            World over = Bukkit.getWorld(baseName);
+            World nether = Bukkit.getWorld(baseName + "_nether");
+            World theEnd = Bukkit.getWorld(baseName + "_the_end");
+            World[] worlds = new World[]{over, nether, theEnd};
+
+            // 1a. 将所有玩家传送走
+            for (World w : worlds) {
+                if (w == null) continue;
+                for (Player p : new ArrayList<>(w.getPlayers())) {
+                    teleportPlayerToLobbySpawn(p, false);
                 }
             }
 
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-                for (String worldName : getWorldFamilyNames(worldOwner)) {
-                    try {
-                        FileUtils.deleteDirectory(new File(Bukkit.getWorldContainer(), worldName));
-                    } catch (IOException e) {
-                        e.printStackTrace();
+            // 给予传送 1 tick 的时间完成
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                // 1b. 保存并卸载世界
+                boolean unloadOk = true;
+                // 倒序卸载：末地 -> 下界 -> 主世界
+                for (World w : new World[]{theEnd, nether, over}) {
+                    if (w == null) continue;
+
+                    // 确保已没有玩家
+                    if (!w.getPlayers().isEmpty()) {
+                        plugin.getLogger().warning("[PlayerWorldPro] Could not evacuate all players from " + w.getName() + ". Aborting delete.");
+                        unloadOk = false;
+                        break;
+                    }
+
+                    w.setAutoSave(false);
+                    w.save();
+
+                    for (Chunk c : w.getLoadedChunks()) {
+                        w.unloadChunk(c.getX(), c.getZ());
+                    }
+
+                    if (!Bukkit.unloadWorld(w, false)) {
+                        plugin.getLogger().warning("[PlayerWorldPro] Failed to unload world '" + w.getName() + "'. Deletion aborted.");
+                        unloadOk = false;
+                        break;
                     }
                 }
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    configManager.getPlayerConfig().set("Worlds." + worldOwner, null);
-                    configManager.savePlayerConfig();
+
+                if (!unloadOk) {
                     if (sender != null) {
-                        sender.sendMessage(configManager.getPluginPrefix() + configManager.getMessage(ConfigManager.ConfigType.MESSAGES).getString("Messages.World-Deleted").replace("&", "§"));
+                        sender.sendMessage(configManager.getPluginPrefix() + "§c无法卸载世界，删除操作中止。请检查控制台。");
+                    }
+                    return;
+                }
+
+                // 1c. 卸载成功后，清理NMS底层IO和缓存
+                flushNmsIOAndCloseRegionFiles_1_12();
+
+                // 1d. (可选) 给Windows系统更多时间释放文件句柄
+                try {
+                    System.gc();
+                    Thread.sleep(100);
+                } catch (InterruptedException ignored) {}
+
+                // --- 步骤 2: 异步删除文件 ---
+                Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+                    boolean allFilesDeleted = true;
+                    for (String worldName : getWorldFamilyNames(worldOwner)) {
+                        try {
+                            Path worldFolder = Bukkit.getWorldContainer().toPath().resolve(worldName);
+                            if (Files.exists(worldFolder)) {
+                                deletePathWithRetries(worldFolder, 10, 200);
+                            }
+                        } catch (IOException e) {
+                            allFilesDeleted = false;
+                            plugin.getLogger().severe("Failed to delete directory for world '" + worldName + "'.");
+                            e.printStackTrace();
+                        }
+                    }
+
+                    // --- 步骤 3: 回到主线程更新配置和发送最终消息 ---
+                    final boolean deletionSuccessful = allFilesDeleted;
+                    Bukkit.getScheduler().runTask(plugin, () -> {
+                        if (deletionSuccessful) {
+                            configManager.getPlayerConfig().set("Worlds." + worldOwner, null);
+                            configManager.savePlayerConfig();
+                            if (sender != null) {
+                                sender.sendMessage(configManager.getPluginPrefix() + configManager.getMessage(ConfigManager.ConfigType.MESSAGES).getString("Messages.World-Deleted").replace("&", "§"));
+                            }
+                        } else {
+                            if (sender != null) {
+                                sender.sendMessage(configManager.getPluginPrefix() + "§c世界已卸载，但部分文件删除失败。请检查控制台。");
+                            }
+                        }
+                    });
+                });
+            }, 1L); // 延迟1 tick 执行卸载
+        });
+    }
+
+    /**
+     * 使用 Java NIO 和重试机制来递归删除一个路径（目录或文件）。
+     * @param root 要删除的根路径
+     * @param maxRetries 最大重试次数
+     * @param backoffMillis 每次重试前的等待时间（毫秒）
+     * @throws IOException 如果在所有重试后仍然无法删除
+     */
+    private void deletePathWithRetries(Path root, int maxRetries, long backoffMillis) throws IOException {
+        IOException lastException = null;
+        long currentBackoff = backoffMillis;
+        for (int i = 0; i < maxRetries; i++) {
+            try {
+                if (!Files.exists(root)) {
+                    return; // 路径已不存在，视为成功
+                }
+                Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+                    @Override
+                    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                        Files.delete(file);
+                        return FileVisitResult.CONTINUE;
+                    }
+                    @Override
+                    public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                        Files.delete(dir);
+                        return FileVisitResult.CONTINUE;
                     }
                 });
-            });
-        }else if (sender != null) {
-            sender.sendMessage(configManager.getPluginPrefix() + configManager.getMessage(ConfigManager.ConfigType.MESSAGES).getString("Messages.Doesnt-Have").replace("&", "§").replace("%player%", worldOwner));
+                return; // 删除成功，直接返回
+            } catch (IOException e) {
+                lastException = e;
+                plugin.getLogger().warning("Deletion attempt " + (i + 1) + "/" + maxRetries + " for '" + root + "' failed ("+e.getMessage()+"). Retrying in " + currentBackoff + "ms...");
+                try {
+                    System.gc();
+                    Thread.sleep(currentBackoff);
+                    currentBackoff *= 2; // 指数回退
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
+        throw new IOException("Failed to delete path '" + root + "' after " + maxRetries + " retries.", lastException);
     }
 
     public void setWorldSpawn(Player player, String worldOwner) {
@@ -646,11 +783,17 @@ public class WorldManager {
         configManager.getPlayerConfig().set("Worlds." + worldOwner + ".Fly", newFly);
         configManager.savePlayerConfig();
 
-        getWorldFamilyNames(worldOwner).stream().map(Bukkit::getWorld).filter(Objects::nonNull)
-                .forEach(world -> world.getPlayers().forEach(p -> {
+        for (String worldName : getWorldFamilyNames(worldOwner)) {
+            World world = Bukkit.getWorld(worldName);
+            if (world != null) {
+                for (Player p : world.getPlayers()) {
                     p.setAllowFlight(newFly);
-                    if(!newFly) p.setFlying(false);
-                }));
+                    if (!newFly) {
+                        p.setFlying(false);
+                    }
+                }
+            }
+        }
 
         player.sendMessage(configManager.getPluginPrefix() + "Fly mode for your world has been " + (newFly ? "§aenabled" : "§cdisabled") + ".");
         player.closeInventory();
