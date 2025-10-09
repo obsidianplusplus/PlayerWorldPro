@@ -1,0 +1,9 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="PlayerWorldPro">
+    <output-path>$PROJECT_DIR$/out/artifacts/PlayerWorldPro</output-path>
+    <root id="archive" name="PlayerWorldPro.jar">
+      <element id="module-output" name="PlayerWorldPro" />
+      <element id="library" level="project" name="Maven: commons-io:commons-io:2.18.0" />
+    </root>
+  </artifact>
+</component>

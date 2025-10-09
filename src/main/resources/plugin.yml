@@ -1,3 +1,213 @@
 name: PlayerWorldPro
 version: '${project.version}'
 main: cn.panda.playerworldpro.PlayerWorldsPro
+description: 允许玩家创建、管理和自定义个人世界的全功能插件。
+authors: [Panda]
+
+# 插件的可选依赖项
+softdepend:
+  - Vault
+  - PlaceholderAPI
+
+# 插件命令的定义
+commands:
+  PlayerWorldsPro:
+    description: PlayerWorldPro 插件的主命令。
+    usage: |
+      §c用法错误！请使用以下命令之一：
+      §a/pwp menu §b- 打开世界主菜单
+      §a/pwp join <玩家> §b- 传送到该玩家的世界
+      §a/pwp spawn §b- 返回到当前世界的出生点
+      §a/pwp settings [玩家] §b- 打开玩家世界设置
+      §a/pwp setlobby §b- (管理员) 设置大厅传送点
+      §a/pwp reload §b- (管理员) 重载插件配置
+      §a/pwp setborder <玩家> <大小> §b- (管理员) 设置世界边界
+      §a/pwp expiration <set|extend> <玩家> <天数> §b- (管理员) 设置/延长世界到期时间
+      §a/pwp create <玩家> <type> <days> [generator] §b- (管理员) 为玩家创建世界
+      §a/pwp delete <玩家> §b- (管理员) 删除指定玩家的世界
+    aliases: [pwp]
+    permission: playerworldspro.command.use
+
+# 插件权限的详细定义
+permissions:
+  playerworldspro.*:
+    description: 授予所有 PlayerWorldPro 权限。
+    children:
+      - playerworldspro.user.*
+      - playerworldspro.admin.*
+      - playerworldspro.bypass.*
+
+  playerworldspro.user.*:
+    description: 授予所有 PlayerWorldPro 普通用户权限（主要用于世界所有者）。
+    children:
+      - playerworldspro.command.use
+      - playerworldspro.createWorld
+      - playerworldspro.createWorld.normal
+      - playerworldspro.createWorld.flat
+      - playerworldspro.createWorld.empty
+      - playerworldspro.createWorld.preBuiltMaps
+      - playerworldspro.createWorld.customGenerators
+      - playerworldspro.setSpawn
+      - playerworldspro.access
+      - playerworldspro.teleport
+      - playerworldspro.kick
+      - playerworldspro.ban
+      - playerworldspro.fly
+      - playerworldspro.changeTime
+      - playerworldspro.changeWeather
+      - playerworldspro.changeDifficulty
+      - playerworldspro.changeGameMode
+      - playerworldspro.changeGameMode.default
+      - playerworldspro.worldBorder
+      - playerworldspro.editBlockBreaking
+      - playerworldspro.editBlockPlacing
+      - playerworldspro.editPvP
+      - playerworldspro.editItemPickup
+      - playerworldspro.editDropItem
+      - playerworldspro.editPlayerDamage
+      - playerworldspro.editHunger
+      - playerworldspro.editBucket
+
+  playerworldspro.admin.*:
+    description: 授予所有 PlayerWorldPro 管理员权限。
+    children:
+      - playerworldspro.admin.settings.other
+      - playerworldspro.admin.setlobby
+      - playerworldspro.admin.reload
+      - playerworldspro.admin.setborder
+      - playerworldspro.admin.expiration.set
+      - playerworldspro.admin.expiration.extend
+      - playerworldspro.admin.create
+      - playerworldspro.admin.delete
+
+  # --- 基础命令权限 ---
+  playerworldspro.command.use:
+    description: 允许使用 /pwp 基础命令 (如 menu, join, spawn)。
+    default: true
+
+  # --- 功能权限 (用户) ---
+  playerworldspro.createWorld:
+    description: 允许创建自己的世界。
+    default: true
+  playerworldspro.createWorld.normal:
+    description: 允许创建普通类型的世界。
+    default: true
+  playerworldspro.createWorld.flat:
+    description: 允许创建平坦类型的世界。
+    default: true
+  playerworldspro.createWorld.empty:
+    description: 允许创建虚空类型的世界。
+    default: true
+  playerworldspro.createWorld.preBuiltMaps:
+    description: 允许使用预设地图创建世界。
+    default: true
+  playerworldspro.createWorld.customGenerators:
+    description: 允许使用自定义生成器创建世界。
+    default: true
+  playerworldspro.setSpawn:
+    description: 允许在自己的世界里设置出生点。
+    default: op
+  playerworldspro.access:
+    description: 允许管理世界的访问权限和成员。
+    default: op
+  playerworldspro.teleport:
+    description: 允许使用传送相关的GUI功能。
+    default: op
+  playerworldspro.kick:
+    description: 允许从自己的世界中踢出玩家。
+    default: op
+  playerworldspro.ban:
+    description: 允许在自己的世界中封禁/解封玩家。
+    default: op
+  playerworldspro.fly:
+    description: 允许在自己的世界中切换飞行模式。
+    default: op
+  playerworldspro.changeTime:
+    description: 允许在自己的世界中更改时间。
+    default: op
+  playerworldspro.changeWeather:
+    description: 允许在自己的世界中更改天气。
+    default: op
+  playerworldspro.changeDifficulty:
+    description: 允许在自己的世界中更改难度。
+    default: op
+  playerworldspro.changeGameMode:
+    description: 允许在自己的世界中为其他玩家更改游戏模式。
+    default: op
+  playerworldspro.changeGameMode.default:
+    description: 允许在自己的世界中更改默认游戏模式。
+    default: op
+  playerworldspro.worldBorder:
+    description: 允许在自己的世界中管理世界边界。
+    default: op
+  playerworldspro.editBlockBreaking:
+    description: 允许切换方块破坏规则。
+    default: op
+  playerworldspro.editBlockPlacing:
+    description: 允许切换方块放置规则。
+    default: op
+  playerworldspro.editPvP:
+    description: 允许切换PVP规则。
+    default: op
+  playerworldspro.editItemPickup:
+    description: 允许切换物品拾取规则。
+    default: op
+  playerworldspro.editDropItem:
+    description: 允许切换物品丢弃规则。
+    default: op
+  playerworldspro.editPlayerDamage:
+    description: 允许切换玩家伤害规则。
+    default: op
+  playerworldspro.editHunger:
+    description: 允许切换饥饿规则。
+    default: op
+  playerworldspro.editBucket:
+    description: 允许切换桶使用规则。
+    default: op
+
+  # --- 管理员权限 ---
+  playerworldspro.admin.settings.other:
+    description: 允许打开其他玩家的世界设置菜单。
+    default: op
+  playerworldspro.admin.setlobby:
+    description: 允许设置插件的大厅传送点。
+    default: op
+  playerworldspro.admin.reload:
+    description: 允许重载插件的配置文件。
+    default: op
+  playerworldspro.admin.setborder:
+    description: 允许使用命令为其他玩家设置世界边界。
+    default: op
+  playerworldspro.admin.expiration.set:
+    description: 允许设置玩家世界的到期时间。
+    default: op
+  playerworldspro.admin.expiration.extend:
+    description: 允许延长玩家世界的到期时间。
+    default: op
+  playerworldspro.admin.create:
+    description: 允许为其他玩家创建世界。
+    default: op
+  playerworldspro.admin.delete:
+    description: 允许删除其他玩家的世界。
+    default: op
+
+  # --- 绕过权限 ---
+  playerworldspro.bypass.*:
+    description: 授予所有绕过权限。
+    children:
+      - playerworldspro.bypass.PlayerCount
+      - playerworldspro.bypass.ban
+      - playerworldspro.bypass.kick
+      - playerworldspro.bypass.JoinAndLeaveMSG
+  playerworldspro.bypass.PlayerCount:
+    description: 在计算世界在线人数时忽略此玩家。
+    default: op
+  playerworldspro.bypass.ban:
+    description: 允许此玩家不会被任何玩家世界封禁。
+    default: op
+  playerworldspro.bypass.kick:
+    description: 允许此玩家不会被任何玩家世界踢出。
+    default: op
+  playerworldspro.bypass.JoinAndLeaveMSG:
+    description: 此玩家进出玩家世界时不会触发广播消息。
+    default: op

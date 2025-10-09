@@ -184,7 +184,7 @@ public class PlayerWorldsPro extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        // 初始化配置管理器和 bStats
+        // 1. 初始化核心管理器
         configManager = new ConfigManager(this);
         if (!isEnabled()) {
             return;
@@ -192,11 +192,11 @@ public class PlayerWorldsPro extends JavaPlugin {
         saveDefaultConfig();
         configManager.loadConfigs();
 
-        // 初始化 API，命令，监听器
-        playerWorldsAPI = new PlayerWorldsAPI(this);
-        commandHandler = new CommandHandler(this);
         worldUtil = new WorldUtil();
         worldManager = new WorldManager(this);
+        playerWorldsAPI = new PlayerWorldsAPI(this);
+
+        // 2. 初始化所有 GUI 组件
         mainMenuGUI = new MainMenuGUI(this);
         worldBuyGUI = new WorldBuyGUI(this);
         worldCreateGUI = new WorldCreateGUI(this);
@@ -216,24 +216,22 @@ public class PlayerWorldsPro extends JavaPlugin {
         kickPlayerGUI = new KickPlayerGUI(this);
         banPlayerGUI = new BanPlayerGUI(this);
         unbanPlayerGUI = new UnbanPlayerGUI(this);
-        /**
-         * 新增对缺失GUI的初始化
-         * 确保所有GUI功能都能被正常调用。
-         */
         worldSettingsGUI = new WorldSettingsGUI(this);
         flyModeGUI = new FlyModeGUI(this);
         defaultGameModeGUI = new DefaultGameModeGUI(this);
 
+        // 3. 在所有依赖项都准备好后，再初始化命令处理器
+        commandHandler = new CommandHandler(this);
 
+        // 4. 初始化监听器
         playerListener = new PlayerListener(this);
         worldRuleListener = new WorldRuleListener(this);
 
-        // 注册命令执行器
+        // 5. 注册命令执行器
         getCommand("PlayerWorldsPro").setExecutor((CommandExecutor)commandHandler);
 
-        // 注册监听器
+        // 6. 注册所有监听器
         PluginManager pluginManager = Bukkit.getPluginManager();
-
         pluginManager.registerEvents((Listener)this.playerListener, (Plugin)this);
         pluginManager.registerEvents((Listener)this.worldRuleListener, (Plugin)this);
         pluginManager.registerEvents((Listener)this.mainMenuGUI, (Plugin)this);
@@ -255,18 +253,14 @@ public class PlayerWorldsPro extends JavaPlugin {
         pluginManager.registerEvents((Listener)this.kickPlayerGUI, (Plugin)this);
         pluginManager.registerEvents((Listener)this.banPlayerGUI, (Plugin)this);
         pluginManager.registerEvents((Listener)this.unbanPlayerGUI, (Plugin)this);
-        /**
-         * 新增对缺失GUI的事件监听器注册
-         * 使这些GUI能够响应玩家的点击事件。
-         */
         pluginManager.registerEvents((Listener)this.worldSettingsGUI, (Plugin)this);
         pluginManager.registerEvents((Listener)this.flyModeGUI, (Plugin)this);
         pluginManager.registerEvents((Listener)this.defaultGameModeGUI, (Plugin)this);
 
-        // 加载世界
+        // 7. 执行启动任务
         worldManager.loadPlayerWorlds();
-        //开始定时任务
         worldManager.startCheckWorldsExpirationTask();
+
         // 注册 PlaceholderAPI 支持
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
             (new cn.panda.playerworldpro.data.PlaceholderHook(this)).register();
@@ -274,6 +268,7 @@ public class PlayerWorldsPro extends JavaPlugin {
         // 输出加载日志
         getLogger().info("PlayerWorldsPro Plugin has been enabled!");
     }
+
     @Override
     public void onDisable(){
         worldManager.cancelTasks();
